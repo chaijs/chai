@@ -18,6 +18,15 @@ describe('containsSubset', function () {
       expect(Object.create(null)).to.not.containSubset({missing: undefined});
     });
 
+    it('compares symbol keys', function () {
+      const sym = Symbol('sym');
+      expect({[sym]: 1, a: 2}).to.containSubset({[sym]: 1});
+      expect({a: 2}).to.not.containSubset({[sym]: 1});
+      expect({[sym]: 1}).to.not.containSubset({[sym]: 2});
+      expect({nested: {[sym]: 1}}).to.containSubset({nested: {[sym]: 1}});
+      expect({nested: {}}).to.not.containSubset({nested: {[sym]: 1}});
+    });
+
     it('fails when an undefined-valued property is missing', function () {
       err(function () {
         expect({}).to.containSubset({missing: undefined});
