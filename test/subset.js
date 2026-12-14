@@ -195,6 +195,12 @@ describe('containsSubset', function () {
   });
 
   describe('comparison of dates', function () {
+    it('compares objects tagged as dates by their properties', function () {
+      const tagged = {[Symbol.toStringTag]: 'Date', id: 1};
+      expect({id: 1}).to.containSubset(tagged);
+      expect(tagged).to.not.containSubset(new Date(100));
+    });
+
     it('should pass for the same date', function () {
       expect(new Date('2015-11-30')).to.containSubset(new Date('2015-11-30'));
     });
