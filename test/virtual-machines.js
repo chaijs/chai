@@ -26,6 +26,13 @@ describe('node virtual machines', function () {
     assert.doesNotContainSubset({created: {}}, expected);
   });
 
+  it('recognizes a date with an explicit Date tag from another realm', function () {
+    const date = vm.runInContext('new Date(100)', vmContext);
+    date[Symbol.toStringTag] = 'Date';
+    assert.containsSubset(date, new Date(100));
+    assert.doesNotContainSubset(new Date(200), date);
+  });
+
   it('throws', function() {
     const shouldNotThrow = [
       `assert.throws(function() { throw ''; }, /^$/);`,
