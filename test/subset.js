@@ -230,6 +230,84 @@ describe('containsSubset', function () {
     });
   });
 
+  describe('built-in objects', function () {
+    it('compares regular expressions instead of matching any of them', function () {
+      expect({a: /x/g}).to.containSubset({a: /x/g});
+      expect({a: /x/}).to.not.containSubset({a: /y/});
+      expect({a: /x/g}).to.not.containSubset({a: /x/i});
+      expect({a: {}}).to.not.containSubset({a: /x/});
+    });
+
+    it('compares errors instead of matching any of them', function () {
+      expect({a: new Error('x')}).to.containSubset({a: new Error('x')});
+      expect({a: new Error('x')}).to.not.containSubset({a: new Error('y')});
+      expect({a: new Error('x')}).to.not.containSubset({
+        a: new TypeError('x')
+      });
+    });
+
+    it('requires subset Map entries to be present', function () {
+      expect({
+        a: new Map([
+          [1, 2],
+          [3, 4]
+        ])
+      }).to.containSubset({a: new Map([[1, 2]])});
+      expect({a: new Map([[1, 2]])}).to.not.containSubset({
+        a: new Map([[1, 3]])
+      });
+      expect({a: new Map([[1, 2]])}).to.not.containSubset({
+        a: new Map([[2, 2]])
+      });
+      expect({a: {}}).to.not.containSubset({a: new Map([[1, 2]])});
+      expect({
+        a: new Map([[{id: 1}, {name: 'Alice', age: 30}]])
+      }).to.containSubset({a: new Map([[{id: 1}, {name: 'Alice'}]])});
+    });
+
+    it('requires subset Set members to be present', function () {
+      expect({a: new Set([1, 2, 3])}).to.containSubset({a: new Set([2])});
+      expect({a: new Set([1])}).to.not.containSubset({a: new Set([2])});
+      expect({a: [1]}).to.not.containSubset({a: new Set([1])});
+      expect({
+        a: new Set([{name: 'Alice', age: 30}])
+      }).to.containSubset({a: new Set([{name: 'Alice'}])});
+    });
+
+    it('compares typed arrays and wrappers by value', function () {
+      expect({a: new Uint8Array([1])}).to.containSubset({
+        a: new Uint8Array([1])
+      });
+      expect({a: new Uint8Array([1])}).to.not.containSubset({
+        a: new Uint8Array([2])
+      });
+      expect({a: new Uint8Array([1])}).to.not.containSubset({
+        a: new Int8Array([1])
+      });
+      expect({a: new Number(1)}).to.not.containSubset({a: new Number(2)});
+    });
+
+    it('matches NaN values', function () {
+      expect({a: NaN}).to.containSubset({a: NaN});
+      expect([NaN]).to.containSubset([NaN]);
+      expect(NaN).to.containSubset(NaN);
+      expect({a: 1}).to.not.containSubset({a: NaN});
+    });
+
+    it('matches the same function value instead of calling it', function () {
+      var fn = function () {
+        return false;
+      };
+      expect({a: fn}).to.containSubset({a: fn});
+    });
+
+    it('uses the custom message argument', function () {
+      err(function () {
+        expect({a: 1}).to.containSubset({b: 2}, 'blah');
+      }, 'blah: expected { a: 1 } to contain subset { b: 2 }');
+    });
+  });
+
   describe('cyclic objects', () => {
     it('should pass', () => {
       const child = {};
