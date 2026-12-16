@@ -3630,6 +3630,9 @@ describe('expect', function () {
 
   it('include.ordered.members', function() {
     expect([1, 2, 3]).include.ordered.members([1, 2]);
+    expect([1, undefined]).to.include.ordered.members([1, undefined]);
+    expect([1]).to.not.include.ordered.members([1, undefined]);
+    expect([]).to.not.deep.include.ordered.members([undefined]);
     expect([1, 2, 3]).not.include.ordered.members([2, 1]);
     expect([1, 2, 3]).not.include.ordered.members([2, 3]);
     expect([1, 2, 3]).not.include.ordered.members([1, 2, 2]);
