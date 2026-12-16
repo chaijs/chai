@@ -3435,6 +3435,9 @@ describe('expect', function () {
     expect([[1], [2]]).to.deep.contain.oneOf([[1], [2]]);
     expect([[3], [4]]).to.not.deep.contain.oneOf([[1], [2]]);
     expect([[[1]]]).to.deep.contain.oneOf([[[1]]]);
+    expect([0]).to.contain.oneOf([-0]);
+    expect([0]).to.not.deep.contain.oneOf([-0]);
+    expect([0]).to.deep.contain.oneOf([-0, 0]);
 
     expect('The quick brown fox jumps over the lazy dog').to.contain.oneOf(['cat', 'dog', 'bird']);
     expect('The quick brown fox jumps over the lazy dog').to.not.contain.oneOf(['elephant', 'pigeon', 'lynx']);
