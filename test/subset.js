@@ -230,6 +230,44 @@ describe('containsSubset', function () {
     });
   });
 
+  describe('comparison of built-ins', function () {
+    it('compares regular expressions', function () {
+      expect({a: /b/}).to.containSubset({a: /b/});
+      expect({a: /b/}).to.not.containSubset({a: /c/});
+      expect({a: /b/g}).to.not.containSubset({a: /b/});
+      expect(/b/).to.not.containSubset(/c/);
+    });
+
+    it('compares maps', function () {
+      expect({a: new Map([[1, 2]])}).to.containSubset({a: new Map([[1, 2]])});
+      expect({a: new Map([[1, 2]])}).to.not.containSubset({
+        a: new Map([[1, 3]])
+      });
+    });
+
+    it('compares sets', function () {
+      expect({a: new Set([1])}).to.containSubset({a: new Set([1])});
+      expect({a: new Set([1])}).to.not.containSubset({a: new Set([2])});
+    });
+
+    it('compares errors', function () {
+      expect({a: new Error('x')}).to.containSubset({a: new Error('x')});
+      expect({a: new Error('x')}).to.not.containSubset({a: new Error('y')});
+    });
+
+    it('compares boxed primitives', function () {
+      expect({a: new String('x')}).to.containSubset({a: new String('x')});
+      expect({a: new String('xy')}).to.not.containSubset({
+        a: new String('x')
+      });
+    });
+
+    it('fails when the actual value is a plain object', function () {
+      expect({a: {}}).to.not.containSubset({a: /b/});
+      expect({a: {}}).to.not.containSubset({a: new Map()});
+    });
+  });
+
   describe('cyclic objects', () => {
     it('should pass', () => {
       const child = {};
