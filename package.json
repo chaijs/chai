@@ -67,5 +67,9 @@
     "pathval": "^2.0.0",
     "prettier": "^3.4.2",
     "typescript": "npm:@typescript/typescript6@~6.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }

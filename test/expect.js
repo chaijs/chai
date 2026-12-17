@@ -2315,6 +2315,15 @@ describe('expect', function () {
     expect([sym1, sym2]).to.include(sym1);
     expect([sym1, sym2]).to.not.include(sym3);
 
+    expect({[sym1]: 1, a: 2}).to.include({[sym1]: 1});
+    expect({[sym1]: 1, a: 2}).to.include({[sym1]: 1, a: 2});
+    expect({a: 2}).to.not.include({[sym1]: 1});
+    expect({[sym1]: 1}).to.not.include({[sym1]: 2});
+
+    err(function(){
+      expect({}).to.include({[sym1]: 1});
+    }, "expected {} to have property Symbol()");
+
     err(function(){
       expect(['foo']).to.include('bar', 'blah');
     }, "blah: expected [ 'foo' ] to include 'bar'");
