@@ -90,13 +90,16 @@ import 'chai/register-should.js';  // Using Should style
 ### Import assertion styles as local variables
 
 ```js
-import { assert } from 'chai';  // Using Assert style
-import { expect } from 'chai';  // Using Expect style
-import { should } from 'chai';  // Using Should style
+import { assert, expect, should } from 'chai';
+
 should();  // Modifies `Object.prototype`
 
-import { expect, use } from 'chai';  // Creates local variables `expect` and `use`; useful for plugin use
+assert.strictEqual(2 + 2, 4);
+expect(2 + 2).to.equal(4);
+(2 + 2).should.equal(4);
 ```
+
+Import only the styles you need. To register plugins, add `use` to the same import.
 
 ### Usage with Mocha
 

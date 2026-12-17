@@ -3070,6 +3070,18 @@ describe('expect', function () {
     expect(obj).to.have.all.keys('a', 'b', 'c', 'a', 'b');
   });
 
+  it('matches each actual key only once for exact deep keys', function() {
+    const keys = [{id: 1}, {id: 1}];
+    const map = new Map([[{id: 1}, 'a'], [{id: 2}, 'b']]);
+    const set = new Set([{id: 1}, {id: 2}]);
+
+    expect(map).to.not.have.all.deep.keys(keys);
+    expect(set).to.not.have.all.deep.keys(keys);
+    expect(new Set([{id: 1}, {id: 1}])).to.have.all.deep.keys(keys);
+    expect(map).to.include.deep.keys(keys);
+    expect(set).to.have.any.deep.keys(keys);
+  });
+
   it('chaining', function(){
     var tea = { name: 'chai', extras: ['milk', 'sugar', 'smile'] };
     expect(tea).to.have.property('extras').with.lengthOf(3);
@@ -3444,6 +3456,9 @@ describe('expect', function () {
     expect([[1], [2]]).to.deep.contain.oneOf([[1], [2]]);
     expect([[3], [4]]).to.not.deep.contain.oneOf([[1], [2]]);
     expect([[[1]]]).to.deep.contain.oneOf([[[1]]]);
+    expect([0]).to.contain.oneOf([-0]);
+    expect([0]).to.not.deep.contain.oneOf([-0]);
+    expect([0]).to.deep.contain.oneOf([-0, 0]);
 
     expect('The quick brown fox jumps over the lazy dog').to.contain.oneOf(['cat', 'dog', 'bird']);
     expect('The quick brown fox jumps over the lazy dog').to.not.contain.oneOf(['elephant', 'pigeon', 'lynx']);
