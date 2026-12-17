@@ -9,6 +9,28 @@ describe('expect', function () {
     expect('foo').to.equal('foo');
   });
 
+  for (const [assertion, delta] of [
+    ['change', 2],
+    ['increase', 2],
+    ['decrease', -2]
+  ]) {
+    it(`reads a getter once before and once after .${assertion}`, function () {
+      let value = 5;
+      const reads = [];
+      const subject = {
+        get count() {
+          reads.push(value);
+          return value;
+        }
+      };
+
+      expect(() => {
+        value += delta;
+      }).to[assertion](subject, 'count').by(2);
+      expect(reads).to.deep.equal([5, 5 + delta]);
+    });
+  }
+
   it('preserves literal template tags in assertion values', function () {
     err(function () {
       expect('#{exp}', 'custom message').to.equal('different');
