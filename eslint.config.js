@@ -19,6 +19,9 @@ export default [
       "jsdoc/require-param-description": "off",
       "jsdoc/require-returns-description": "off",
       "jsdoc/tag-lines": ["error", "any", { startLines: 1 }],
+      "jsdoc/no-undefined-types": ["warn", {
+        definedTypes: ["PropertyKey"]
+      }],
       "no-unused-vars": ["error", {
         argsIgnorePattern: "^_",
         caughtErrorsIgnorePattern: "^_"
