@@ -3829,6 +3829,45 @@ describe('expect', function () {
     }, "blah: expected .value to not change by 5");
   });
 
+  it('compares BigInt changes by magnitude without losing precision', function() {
+    const obj = {value: 0n};
+    const delta = 9007199254740993n;
+    const increase = () => { obj.value += delta; };
+    const decrease = () => { obj.value -= delta; };
+
+    expect(decrease).to.change(obj, 'value').by(delta);
+    expect(increase).to.increase(() => obj.value).by(-delta);
+    expect(decrease).to.decrease(obj, 'value').by(delta);
+    expect(increase).to.change(() => obj.value).but.not.by(delta - 1n);
+  });
+
+  for (const method of ['change', 'increase', 'decrease']) {
+    const numberEnd = method === 'decrease' ? 0 : 4;
+    const bigIntEnd = method === 'decrease' ? 0n : 4n;
+
+    it(`${method} throws TypeError for mixed initial and final types`, function() {
+      const obj = {big: 2n, small: 2};
+      const toNumber = () => { obj.big = numberEnd; };
+      const toBigInt = () => { obj.small = bigIntEnd; };
+
+      expect(() => expect(toNumber).to[method](obj, 'big').by(2n))
+        .to.throw(TypeError);
+      expect(() => expect(toBigInt).to[method](obj, 'small').by(2))
+        .to.throw(TypeError);
+    });
+
+    it(`${method} throws AssertionError for a mismatched delta type`, function() {
+      const obj = {big: 2n, small: 2};
+      const changeBigInt = () => { obj.big = bigIntEnd; };
+      const changeNumber = () => { obj.small = numberEnd; };
+
+      expect(() => expect(changeBigInt).to[method](obj, 'big').by(2))
+        .to.throw(chai.AssertionError, 'to ' + method + ' by');
+      expect(() => expect(changeNumber).to[method](obj, 'small').by(2n))
+        .to.throw(chai.AssertionError, 'to ' + method + ' by');
+    });
+  }
+
   it('increase, decrease', function() {
     var obj = { value: 10, noop: null },
         arr = ['one', 'two'],
