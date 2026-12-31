@@ -1,0 +1,34 @@
+# This workflow will do a clean install of node dependencies, build the source
+# code and run tests across different versions of browsers
+
+name: Browsers CI
+
+on:
+  push:
+    branches: [ main, 4.x.x ]
+  pull_request:
+    branches: [ main, 4.x.x ]
+
+permissions: {}
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        browser-name:
+          - chromium
+          - firefox
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: ${{ matrix.browser-name }}
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - run: npm ci --ignore-scripts
+    - run: npx playwright install --with-deps
+    - run: npm run build --if-present
+    - run: npm run test-chrome -- --browsers ${{ matrix.browser-name }}
