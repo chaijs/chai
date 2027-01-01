@@ -24,12 +24,7 @@
     />
   </a>
   <br/>
-  <a href="https://chai-slack.herokuapp.com/">
-    <img
-      alt="Join the Slack chat"
-      src="https://img.shields.io/badge/slack-join%20chat-E2206F.svg?style=flat-square"
-    />
-  </a>
+    Join the Slack chat
   <a href="https://gitter.im/chaijs/chai">
     <img
       alt="Join the Gitter chat"
