@@ -352,6 +352,12 @@ describe('assert', function () {
 
   it('strictEqual', function() {
     assert.strictEqual('foo', 'foo');
+    assert.strictEqual(NaN, NaN);
+    assert.strictEqual(-0, -0);
+
+    err(function () {
+      assert.strictEqual(-0, 0, 'blah');
+    }, "blah: expected -0 to equal +0");
 
     var sym = Symbol();
     assert.strictEqual(sym, sym);
@@ -363,6 +369,11 @@ describe('assert', function () {
 
   it('notStrictEqual', function() {
     assert.notStrictEqual(5, '5');
+    assert.notStrictEqual(-0, 0);
+
+    err(function () {
+      assert.notStrictEqual(NaN, NaN, 'blah');
+    }, "blah: expected NaN to not equal NaN");
 
     var sym1 = Symbol()
       , sym2 = Symbol();
