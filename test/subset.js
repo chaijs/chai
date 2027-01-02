@@ -150,6 +150,46 @@ describe('containsSubset', function () {
         arr: [{arr: ['just random field']}, {arr: []}, [{arr: []}, {arr: []}]]
       });
     });
+
+    it('should pass when a child points back to its parent', function () {
+      const folder = {name: 'reports', expanded: true};
+      folder.files = [{name: 'totals.csv', parent: folder, size: 42}];
+
+      const subset = {name: 'reports'};
+      subset.files = [{name: 'totals.csv', parent: subset}];
+
+      expect(folder).to.containSubset(subset);
+    });
+
+    it('should fail when a mismatch follows a cyclic parent reference', function () {
+      const folder = {name: 'reports', expanded: true};
+      folder.files = [{name: 'totals.csv', parent: folder, size: 42}];
+
+      const subset = {name: 'reports'};
+      subset.files = [{name: 'totals.csv', parent: subset, size: 7}];
+
+      expect(folder).to.not.containSubset(subset);
+    });
+
+    it('should fail when a cyclic parent points to a different object', function () {
+      const folder = {name: 'reports', expanded: true};
+      folder.files = [{name: 'totals.csv', parent: folder, size: 42}];
+
+      const other = {name: 'archive'};
+      other.files = [{name: 'totals.csv', parent: other}];
+
+      expect(folder).to.not.containSubset(other);
+    });
+
+    it('should pass when cyclic arrays point back to themselves', function () {
+      const actual = [];
+      actual.push({name: 'node', list: actual});
+
+      const expected = [];
+      expected.push({name: 'node', list: expected});
+
+      expect(actual).to.containSubset(expected);
+    });
   });
 
   describe('object with compare function', function () {
